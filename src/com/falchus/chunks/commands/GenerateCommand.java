@@ -12,7 +12,7 @@ import com.falchus.lib.minecraft.command.impl.SpigotCommandAdapter;
 public class GenerateCommand extends SpigotCommandAdapter {
 	
 	public GenerateCommand() {
-		super(Main.prefixPermission + "generate", Main.noPermissionMessage, Main.prefix + "§cUsage: /generate <radius> [teleport] [unloadable]");
+		super(Main.key + "generate", Main.noPermissionMessage, Main.prefix + "§cUsage: /generate <radius> [teleport] [unloadable]");
 	}
 
 	@Override
