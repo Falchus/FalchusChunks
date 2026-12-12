@@ -2,7 +2,6 @@ package com.falchus.chunks.tasks;
 
 import java.util.ArrayDeque;
 import java.util.Queue;
-import java.util.concurrent.TimeUnit;
 
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -74,10 +73,7 @@ public class GenerateTask implements Runnable {
     		player.setGameMode(GameMode.SPECTATOR);
     	}
     	player.sendMessage(Main.prefix + "Generating §a" + total + " §7chunks." + (teleport ? " Do not leave!" : ""));
-    	
-    	taskId = SpigotTask.of(this)
-    			.runTimer(100, TimeUnit.MILLISECONDS)
-    			.getId();
+    	run();
     }
 	
 	@Override
@@ -94,11 +90,21 @@ public class GenerateTask implements Runnable {
         Location location = new Location(world, bx + 0.5, 100, bz + 0.5);
         
         if (teleport) {
-        	Bukkit.dispatchCommand(Bukkit.getConsoleSender(), (Bukkit.getName().equals("FalchusSpigot") ? "falchus" : "") + "spigot:tp " + player.getName() + " " + location.getX() + " " + location.getY() + " " + location.getZ()); // async in FalchusSpigot
+        	boolean done = Bukkit.dispatchCommand(Bukkit.getConsoleSender(), (Bukkit.getName().equals("FalchusSpigot") ? "falchus" : "") + "spigot:tp " + player.getName() + " " + location.getX() + " " + location.getY() + " " + location.getZ()); // async in FalchusSpigot
+        	if (done) {
+        		done(coord);
+        		SpigotTask.of(this).run();
+        	}
         } else {
-        	WorldUtils.getChunkAtAsync(world, location, true, TaskPriority.NORMAL);
+        	WorldUtils.getChunkAtAsync(world, location, true, TaskPriority.NORMAL)
+        		.whenComplete((chunk, t) -> {
+        			done(coord);
+        			run();
+        		});
         }
-        
+	}
+	
+	private void done(ChunkCoord coord) {
         if (!unloadable) {
             plugin.getChunkManager().getChunks().add(coord);
         }
